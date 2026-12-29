@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="robots" content="noindex">
+		<title>What Wiper Hopper counts</title>
+		<link rel="icon" type="image/png" href="index.icon.png">
+		<style>
+			* { box-sizing: border-box; }
+			body { margin: 0; background: #1b2340; color: #dfe6f5; font: 1.06rem/1.55 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
+			main { max-width: 38rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+			h1, h2 { color: #fff; line-height: 1.2; }
+			h1 { font-size: 1.9rem; margin: 0 0 .6rem; }
+			h2 { font-size: 1.2rem; margin: 2rem 0 .4rem; }
+			p, ul { margin: .4rem 0 0; }
+			ul { padding-left: 1.3rem; }
+			a { color: #ffe14a; }
+			.choice { margin-top: 1.6rem; padding: 1.1rem 1.2rem 1.2rem; border-radius: 1rem; background: #28335a; }
+			.choice p { margin: 0; color: #fff; font-weight: 600; }
+			button { margin-top: .9rem; padding: .75rem 1.3rem; border: 0; border-radius: .8rem; background: #ffe14a; color: #1b2340; font: inherit; font-weight: 700; cursor: pointer; }
+			button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+			[hidden] { display: none; }
+			.back { display: inline-block; margin-top: 2rem; padding: .5rem 0; font-weight: 700; }
+		</style>
+		<script src="index.counts.js" data-to="https://wiper-hopper-counter.wiper-hopper.workers.dev/"></script><!-- The counts -->
+	</head>
+	<body>
+		<main>
+			<h1>What this game counts</h1>
+			<p>We want to know whether people enjoy Wiper Hopper. So the game adds to a few totals. It never knows who you are.</p>
+
+			<section class="choice" aria-label="Your choice">
+				<p id="state" role="status">Without JavaScript nothing is counted.</p>
+				<button id="switch" type="button" hidden></button>
+			</section>
+
+			<h2>What is counted</h2>
+			<ul>
+				<li>That a run has ended, and roughly how many cars it crossed</li>
+				<li>Whether it was the first run since the game was opened</li>
+				<li>Whether somebody played again after that first run</li>
+				<li>Whether somebody dared a friend, or came through the link of a friend</li>
+			</ul>
+
+			<h2>What is kept</h2>
+			<p>Only totals for each day, such as "first run, 5 to 9 cars: 12 times". No name, no account, no place, no kind of phone, and no number that belongs to you. So nobody can look up what you did, and we cannot either.</p>
+
+			<h2>Who helps us</h2>
+			<p>The totals are kept in the European Union by <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>. The game itself comes from <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>. Like every website, both need your internet address to answer you. Our counter does not look at it and does not keep it. Nothing is sold, and there are no ads.</p>
+
+			<h2>Questions?</h2>
+			<p>This game is made by <a href="https://github.com/kianoushakbari93">kianoushakbari93</a> on GitHub.</p>
+
+			<h2>What stays in your browser</h2>
+			<p>The settings of the game, and your choice on this page if you make one. There are no cookies.</p>
+
+			<a class="back" id="back" href="./">Back to the frog</a>
+		</main>
+		<script>
+			const counts = window.wiperHopperCounts;
+			const state = document.getElementById('state');
+			const button = document.getElementById('switch');
+			const SAYS = {
+				'': ['You are part of the totals.', 'Do not count me'],
+				player: ['You are not counted.', 'Count me again'],
+				browser: ['Your browser asks websites not to follow you, so you are not counted.', ''],
+				unknown: ['Your browser keeps nothing for this page, so you are not counted.', ''],
+			};
+			function show() {
+				const [text, action] = SAYS[counts.reason()];
+				state.textContent = text;
+				button.textContent = action;
+				button.hidden = !action;
+			}
+			button.addEventListener('click', () => {
+				if (counts.reason()) {
+					counts.switchOn();
+				} else {
+					counts.switchOff();
+				}
+				show();
+			});
+			// A dare of a friend stays in the address, so it is still there afterwards.
+			document.getElementById('back').search = location.search;
+			show();
+		</script>
+	</body>
+</html>
