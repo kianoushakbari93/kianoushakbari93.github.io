@@ -82,7 +82,16 @@
 				show();
 			});
 			// A dare of a friend stays in the address, so it is still there afterwards.
-			document.getElementById('back').search = location.search;
+			const back = document.getElementById('back');
+			back.search = location.search;
+			// The game is still open behind this page if the settings led here. Then a second one is not needed.
+			back.addEventListener('click', (event) => {
+				if (window.opener) {
+					event.preventDefault();
+					window.close();
+					setTimeout(() => location.assign(back.href), 300);
+				}
+			});
 			show();
 		</script>
 	</body>
