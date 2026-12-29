@@ -7,7 +7,7 @@
 	const gl = document.createElement('canvas').getContext('webgl2');
 	const parallel = gl?.getExtension('KHR_parallel_shader_compile');
 	// Older phones prepare one at a time whatever we ask. Then this would only be in Godot's way: it made
-	// a Note 8 open 7 seconds later.
+	// a Note 8 open 7 seconds later, and a Samsung S23 Ultra 3.
 	if (!parallel) {
 		return;
 	}
@@ -15,7 +15,10 @@
 	// Some shaders need these, and Godot switches them all on too.
 	gl.getSupportedExtensions().forEach((name) => gl.getExtension(name));
 	const text = (runs) => runs.map(([first, count]) => lines.slice(first, first + count).join('\n')).join('\n');
-	const prepared = programs.map(({ vertex, fragment, attributes, varyings }) => {
+	// Phones start with reduced effects. What only the full effects need would be in the way of the rest there.
+	const isPhone = /iPhone|iPad|iPod|Android/.test(navigator.userAgent);
+	const needed = programs.filter(({ isForPhones }) => isForPhones || !isPhone);
+	const prepared = needed.map(({ vertex, fragment, attributes, varyings }) => {
 		const program = gl.createProgram();
 		for (const [type, runs] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
 			const shader = gl.createShader(type);
